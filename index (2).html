@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>غيم ♥ مشمش</title>
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:#000;
+font-family:Arial;
+}
+
+#ui{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+color:white;
+background:rgba(0,0,0,0.5);
+padding:40px;
+border-radius:20px;
+backdrop-filter:blur(10px);
+}
+
+h1{
+font-size:55px;
+color:#ff6fa5;
+text-shadow:0 0 20px #ff6fa5;
+}
+
+#text{
+font-size:22px;
+line-height:1.8;
+margin-top:20px;
+max-width:500px;
+}
+
+button{
+margin-top:25px;
+padding:15px 35px;
+border:none;
+border-radius:30px;
+font-size:18px;
+background:#ff3b7c;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+transform:scale(1.1);
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="ui">
+
+<h1>غيم ☁️</h1>
+
+<div id="text"></div>
+
+<button onclick="heart()">مفاجأة ♥</button>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+let scene = new THREE.Scene();
+
+let camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+let renderer = new THREE.WebGLRenderer();
+
+renderer.setSize(
+window.innerWidth,
+window.innerHeight
+);
+
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 5;
+
+
+
+
+
+
+/* النجوم */
+
+let starsGeometry = new THREE.BufferGeometry();
+
+let starVertices = [];
+
+for(let i=0;i<12000;i++){
+
+let x=(Math.random()-0.5)*2000;
+let y=(Math.random()-0.5)*2000;
+let z=-Math.random()*2000;
+
+starVertices.push(x,y,z);
+
+}
+
+starsGeometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(
+starVertices,3)
+);
+
+let starsMaterial = new THREE.PointsMaterial({
+color:0xffffff
+});
+
+let starField = new THREE.Points(
+starsGeometry,
+starsMaterial
+);
+
+scene.add(starField);
+
+
+
+
+
+/* قلب نجمي */
+
+let heartPoints = [];
+
+for(let t=0;t<Math.PI*2;t+=0.1){
+
+let x = 16*Math.pow(Math.sin(t),3);
+let y = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+
+heartPoints.push(x*0.1,y*0.1,0);
+
+}
+
+let heartGeometry = new THREE.BufferGeometry();
+
+heartGeometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(
+heartPoints,3)
+);
+
+let heartMaterial = new THREE.PointsMaterial({
+color:0xff4d88,
+size:0.05
+});
+
+let heartShape = new THREE.Points(
+heartGeometry,
+heartMaterial
+);
+
+heartShape.position.z=-3;
+
+scene.add(heartShape);
+
+
+
+
+
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+starField.rotation.y += 0.0006;
+
+heartShape.rotation.y += 0.003;
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+
+
+
+
+
+/* رسالة الحب */
+
+let message=`
+
+غيم ☁️
+
+في هذا الكون الواسع،
+حيث تضيء ملايين النجوم في السماء…
+
+لم يختر قلبي سوى نجمة واحدة فقط،
+وكانت أنتِ.
+
+كل غيمة تمر فوقي
+تذكرني باسمك،
+
+وكل نجمة تلمع في الليل
+تذكرني بعينيك.
+
+أحيانًا أناديك مشمش 🍑
+ليس فقط دلعًا…
+
+بل لأنك
+أجمل شيء حدث في عالمي.
+
+وإن سألني أحدهم
+ما أجمل ما رأيت في حياتي،
+
+سأقول ببساطة:
+
+غيم ♥
+`;
+
+let i=0;
+
+function type(){
+
+if(i<message.length){
+
+document.getElementById("text").innerHTML+=message.charAt(i);
+
+i++;
+
+setTimeout(type,40);
+
+}
+
+}
+
+type();
+
+
+
+
+
+function heart(){
+
+alert("غيم ♥ مشمش\nحتى النجوم في هذا الكون تشهد على حبي لك");
+
+}
+
+
+
+
+
+
+/* نجمة ساقطة عند الضغط */
+
+document.addEventListener("click",function(e){
+
+let geometry=new THREE.SphereGeometry(0.05,8,8);
+
+let material=new THREE.MeshBasicMaterial({color:0xffffff});
+
+let star=new THREE.Mesh(geometry,material);
+
+scene.add(star);
+
+star.position.set(0,0,0);
+
+let speed=0.2;
+
+function shoot(){
+
+star.position.x+=speed;
+
+star.position.y-=speed;
+
+if(star.position.x<20){
+
+requestAnimationFrame(shoot);
+
+}else{
+
+scene.remove(star);
+
+}
+
+}
+
+shoot();
+
+});
+
+</script>
+
+</body>
+</html>
